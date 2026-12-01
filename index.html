@@ -1,75 +1,117 @@
+
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Central de Utilidades com calculadoras praticas">
-  <title>Central de Utilidades</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Central de Utilidades</title>
+
+    <!-- Conexão com o CSS -->
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
+
 <body>
-  <main class="container">
-    <header class="hero">
-      <span class="eyebrow">Ferramentas em um só lugar</span>
-      <h1>Central de <strong>Utilidades</strong></h1>
-      <p>Escolha uma calculadora e obtenha o resultado na hora.</p>
+
+    <header>
+        <h1>Central de Utilidades</h1>
+
+        <p>
+            Um projeto desenvolvido para reunir
+            ferramentas úteis em um só lugar.
+        </p>
     </header>
 
-    <nav class="tabs" aria-label="Calculadoras">
-      <button class="tab active" type="button" data-tool="imc" aria-selected="true">Calculadora de IMC</button>
-      <button class="tab" type="button" data-tool="idade" aria-selected="false">Calculadora de idade</button>
-      <button class="tab" type="button" data-tool="gorjeta" aria-selected="false">Calculadora de gorjeta</button>
-    </nav>
+    <main>
+        <section>
+            <h2>Calculadora de Descontos</h2>
+            <p>Descubra quanto você economiza em uma compra!</p>
 
-    <section class="card">
-      <form id="imc" class="tool active" novalidate>
-        <div class="heading">
-          <span class="icon" aria-hidden="true">⚖</span>
-          <div>
-            <h2>Calculadora de IMC</h2>
-            <p>Calcule o Índice de Massa Corporal.</p>
-          </div>
-        </div>
-        <div class="fields">
-          <label>Peso (kg)<input id="peso" type="number" min="1" step="0.1" placeholder="Ex: 70"></label>
-          <label>Altura (m)<input id="altura" type="number" min="0.1" step="0.01" placeholder="Ex: 1.75"></label>
-        </div>
-        <button class="calculate" type="submit">Calcular IMC</button>
-        <output class="result" aria-live="polite"></output>
-      </form>
+            <div class="calculadora">
+                <label for="preco">Preço original do produto (R$):</label>
+                <input type="number" id="preco" placeholder="Ex: 100">
 
-      <form id="idade" class="tool" novalidate>
-        <div class="heading">
-          <span class="icon" aria-hidden="true">▦</span>
-          <div>
-            <h2>Calculadora de idade</h2>
-            <p>Descubra sua idade atual.</p>
-          </div>
-        </div>
-        <div class="fields">
-          <label>Data de nascimento<input id="nascimento" type="date"></label>
-        </div>
-        <button class="calculate" type="submit">Calcular idade</button>
-        <output class="result" aria-live="polite"></output>
-      </form>
+                <label for="desconto">Percentual de desconto (%):</label>
+                <input type="number" id="desconto" placeholder="Ex: 10">
 
-      <form id="gorjeta" class="tool" novalidate>
-        <div class="heading">
-          <span class="icon" aria-hidden="true">$</span>
-          <div>
-            <h2>Calculadora de gorjeta</h2>
-            <p>Calcule a gorjeta e o total da conta.</p>
-          </div>
-        </div>
-        <div class="fields">
-          <label>Valor da conta (R$)<input id="conta" type="number" min="0.01" step="0.01" placeholder="Ex: 120.00"></label>
-          <label>Porcentagem da gorjeta (%)<input id="porcentagem" type="number" min="0" step="1" value="10"></label>
-        </div>
-        <button class="calculate" type="submit">Calcular gorjeta</button>
-        <output class="result" aria-live="polite"></output>
-      </form>
-    </section>
-  </main>
-  <script src="script.js"></script>
+                <button type="button" onclick="calcularDesconto()">
+                    Calcular desconto
+                </button>
+
+                <div id="resultado"></div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Calculadora de Parcelas</h2>
+            <p>Descubra o valor de cada parcela da sua compra!</p>
+
+            <div class="calculadora">
+                <label for="valorTotal">Valor total da compra (R$):</label>
+                <input type="number" id="valorTotal" placeholder="Ex: 600">
+
+                <label for="quantidadeParcelas">Quantidade de parcelas:</label>
+                <input type="number" id="quantidadeParcelas" placeholder="Ex: 6">
+
+                <button type="button" onclick="calcularParcelas()">
+                    Calcular parcelas
+                </button>
+
+                <div id="resultadoParcelas"></div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Simulador de Investimentos</h2>
+            <p>Descubra quanto seu investimento poderá render!</p>
+
+            <div class="calculadora">
+                <label for="investimentoInicial">Valor inicial do investimento (R$):</label>
+                <input type="number" id="investimentoInicial" placeholder="Ex: 1000">
+
+                <label for="aporteMensal">Valor do aporte mensal (R$):</label>
+                <input type="number" id="aporteMensal" placeholder="Ex: 200">
+
+                <label for="taxaMensal">Taxa de rendimento mensal (%):</label>
+                <input type="number" id="taxaMensal" placeholder="Ex: 1">
+
+                <label for="periodo">Período do investimento (meses):</label>
+                <input type="number" id="periodo" placeholder="Ex: 12">
+
+                <button type="button" onclick="simularInvestimento()">
+                    Simular investimento
+                </button>
+
+                <div id="resultadoInvestimento"></div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Divisor de Despesas</h2>
+            <p>Divida suas despesas entre várias pessoas!</p>
+
+            <div class="calculadora">
+                <label for="valorDespesa">Valor da despesa (R$):</label>
+                <input type="number" id="valorDespesa" min="0.01" step="0.01" placeholder="Ex: 50">
+
+                <button type="button" onclick="adicionarDespesa()">
+                    Adicionar despesa
+                </button>
+
+                <div id="listaDespesas"></div>
+
+                <label for="quantidadePessoas">Quantidade de pessoas:</label>
+                <input type="number" id="quantidadePessoas" min="1" step="1" placeholder="Ex: 4">
+
+                <button type="button" onclick="dividirDespesas()">
+                    Dividir despesas
+                </button>
+
+                <div id="resultadoDespesas"></div>
+            </div>
+        </section>
+    </main>
+
 </body>
 </html>
