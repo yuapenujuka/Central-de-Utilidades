@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Central de Utilidades com calculadoras praticas">
+  <title>Central de Utilidades</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <span class="eyebrow">Ferramentas em um só lugar</span>
+      <h1>Central de <strong>Utilidades</strong></h1>
+      <p>Escolha uma calculadora e obtenha o resultado na hora.</p>
+    </header>
+
+    <nav class="tabs" aria-label="Calculadoras">
+      <button class="tab active" type="button" data-tool="imc" aria-selected="true">Calculadora de IMC</button>
+      <button class="tab" type="button" data-tool="idade" aria-selected="false">Calculadora de idade</button>
+      <button class="tab" type="button" data-tool="gorjeta" aria-selected="false">Calculadora de gorjeta</button>
+    </nav>
+
+    <section class="card">
+      <form id="imc" class="tool active" novalidate>
+        <div class="heading">
+          <span class="icon" aria-hidden="true">⚖</span>
+          <div>
+            <h2>Calculadora de IMC</h2>
+            <p>Calcule o Índice de Massa Corporal.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Peso (kg)<input id="peso" type="number" min="1" step="0.1" placeholder="Ex: 70"></label>
+          <label>Altura (m)<input id="altura" type="number" min="0.1" step="0.01" placeholder="Ex: 1.75"></label>
+        </div>
+        <button class="calculate" type="submit">Calcular IMC</button>
+        <output class="result" aria-live="polite"></output>
+      </form>
+
+      <form id="idade" class="tool" novalidate>
+        <div class="heading">
+          <span class="icon" aria-hidden="true">▦</span>
+          <div>
+            <h2>Calculadora de idade</h2>
+            <p>Descubra sua idade atual.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Data de nascimento<input id="nascimento" type="date"></label>
+        </div>
+        <button class="calculate" type="submit">Calcular idade</button>
+        <output class="result" aria-live="polite"></output>
+      </form>
+
+      <form id="gorjeta" class="tool" novalidate>
+        <div class="heading">
+          <span class="icon" aria-hidden="true">$</span>
+          <div>
+            <h2>Calculadora de gorjeta</h2>
+            <p>Calcule a gorjeta e o total da conta.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label>Valor da conta (R$)<input id="conta" type="number" min="0.01" step="0.01" placeholder="Ex: 120.00"></label>
+          <label>Porcentagem da gorjeta (%)<input id="porcentagem" type="number" min="0" step="1" value="10"></label>
+        </div>
+        <button class="calculate" type="submit">Calcular gorjeta</button>
+        <output class="result" aria-live="polite"></output>
+      </form>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
