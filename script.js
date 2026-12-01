@@ -1,222 +1,248 @@
+const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+});
 
-function calcularDesconto() {
+const obterCampo = (id) => document.getElementById(id);
+const formatarMoeda = (valor) => formatadorMoeda.format(valor);
+const formatarCentavos = (centavos) => formatarMoeda(centavos / 100);
+const converterParaCentavos = (valor) => {
+    const centavos = Math.round((valor + Number.EPSILON) * 100);
+    return Number.isSafeInteger(centavos) ? centavos : null;
+};
 
-    // Receber os valores digitados
-    let preco = Number(document.getElementById("preco").value);
+function mostrarResultado(id, mensagem, erro = false) {
+    const resultado = obterCampo(id);
+    resultado.textContent = mensagem;
+    resultado.classList.toggle("erro", erro);
+}
 
-    let desconto = Number(document.getElementById("desconto").value);
+obterCampo("formDesconto").addEventListener("submit", (evento) => {
+    evento.preventDefault();
 
-    // Verificar se os valores são válidos
-    if (
-        document.getElementById("preco").value === "" ||
-        document.getElementById("desconto").value === "" ||
-        preco <= 0 ||
-        desconto < 0 ||
-        desconto > 100
-    ) {
-        document.getElementById("resultado").innerHTML =
-            "Preencha os dois campos. Digite um preço maior que zero e um desconto entre 0 e 100%.";
+    const campoPreco = obterCampo("preco");
+    const campoDesconto = obterCampo("desconto");
+    const preco = campoPreco.valueAsNumber;
+    const desconto = campoDesconto.valueAsNumber;
+
+    if (!campoPreco.validity.valid || !Number.isFinite(preco) || preco <= 0 ||
+        !campoDesconto.validity.valid || !Number.isFinite(desconto) || desconto < 0 || desconto > 100) {
+        mostrarResultado(
+            "resultadoDesconto",
+            "Informe um preço maior que zero e um desconto entre 0% e 100%.",
+            true
+        );
         return;
     }
 
-    // Calcular o valor economizado
-    let economia = preco * desconto / 100;
-
-    // Calcular o preço final
-    let valorFinal = preco - economia;
-
-    // Mostrar os resultados
-    document.getElementById("resultado").innerHTML =
-
-        "<h3>Resultado do cálculo</h3>" +
-
-        "<p>Preço original: R$ " + preco.toFixed(2) + "</p>" +
-
-        "<p>Desconto aplicado: " + desconto + "%</p>" +
-
-        "<p>Valor economizado: R$ " + economia.toFixed(2) + "</p>" +
-
-        "<p>Preço final: R$ " + valorFinal.toFixed(2) + "</p>";
-}
-
-function calcularParcelas() {
-
-    // Receber os valores digitados
-    let valorTotal = Number(document.getElementById("valorTotal").value);
-
-    let quantidade = Number(document.getElementById("quantidadeParcelas").value);
-
-    // Verificar se os valores são válidos
-    if (valorTotal <= 0 || !Number.isInteger(quantidade) || quantidade <= 0) {
-
-        document.getElementById("resultadoParcelas").innerHTML =
-            "Digite um valor maior que zero e uma quantidade de parcelas válida (número inteiro positivo).";
-
+    const economia = preco * (desconto / 100);
+    if (!Number.isFinite(economia)) {
+        mostrarResultado("resultadoDesconto", "O valor informado é muito alto para calcular.", true);
         return;
     }
 
-    // Arredondar as parcelas regulares em centavos e ajustar a última
-    let valorTotalCentavos = Math.round((valorTotal + Number.EPSILON) * 100);
-    let valorParcelaCentavos = Math.round(valorTotalCentavos / quantidade);
-    let valorUltimaParcelaCentavos =
-        valorTotalCentavos - valorParcelaCentavos * (quantidade - 1);
-
-    // Exibir o resultado
-    document.getElementById("resultadoParcelas").innerHTML =
-
-        "<h3>Resultado do cálculo</h3>" +
-
-        "<p>Valor total da compra: R$ " + valorTotal.toFixed(2) + "</p>" +
-
-        "<p>Quantidade de parcelas: " + quantidade + "</p>" +
-
-        (quantidade === 1
-            ? "<p>Valor da parcela: R$ " +
-              (valorTotalCentavos / 100).toFixed(2) +
-              "</p>"
-            : "<p>Valor das primeiras " +
-              (quantidade - 1) +
-              " parcelas: R$ " +
-              (valorParcelaCentavos / 100).toFixed(2) +
-              "</p>" +
-              "<p>Valor da última parcela: R$ " +
-              (valorUltimaParcelaCentavos / 100).toFixed(2) +
-              "</p>");
-}
-function simularInvestimento() {
-
-    let inicial = Number(document.getElementById("investimentoInicial").value);
-    let aporte = Number(document.getElementById("aporteMensal").value);
-    let taxa = Number(document.getElementById("taxaMensal").value);
-    let meses = Number(document.getElementById("periodo").value);
-
-    if (
-        document.getElementById("investimentoInicial").value === "" ||
-        document.getElementById("aporteMensal").value === "" ||
-        document.getElementById("taxaMensal").value === "" ||
-        document.getElementById("periodo").value === "" ||
-        !Number.isFinite(inicial) ||
-        !Number.isFinite(aporte) ||
-        !Number.isFinite(taxa) ||
-        !Number.isInteger(meses) ||
-        inicial < 0 ||
-        aporte < 0 ||
-        taxa < 0 ||
-        meses <= 0
-    ) {
-        document.getElementById("resultadoInvestimento").innerHTML =
-            "Preencha todos os campos corretamente. Utilize valores positivos ou zero e um período inteiro maior que zero.";
-        return;
-    }
-
-    // Iniciar o saldo com o valor inicial
-    let saldo = inicial;
-
-    // Calcular a taxa em formato decimal
-    let taxaDecimal = taxa / 100;
-
-    // Calcular a evolução do investimento
-    for (let i = 1; i <= meses; i++) {
-
-        // Aplicar o rendimento mensal
-        saldo = saldo * (1 + taxaDecimal);
-
-        // Adicionar o aporte ao final do mês
-        saldo = saldo + aporte;
-    }
-
-    // Calcular o total investido
-    let totalInvestido = inicial + (aporte * meses);
-
-    // Calcular o rendimento obtido
-    let rendimento = saldo - totalInvestido;
-
-    // Exibir os resultados
-    document.getElementById("resultadoInvestimento").innerHTML =
-
-        "<h3>Resultado da simulação</h3>" +
-
-        "<p>Saldo final: R$ " + saldo.toFixed(2) + "</p>" +
-
-        "<p>Total investido: R$ " + totalInvestido.toFixed(2) + "</p>" +
-
-        "<p>Rendimento obtido: R$ " + rendimento.toFixed(2) + "</p>";
-}
-// Armazenar as despesas em centavos para evitar diferenças de arredondamento
-let despesas = [];
-
-function adicionarDespesa() {
-    let campoDespesa = document.getElementById("valorDespesa");
-    let valor = Number(campoDespesa.value);
-    let valorCentavos = Math.round((valor + Number.EPSILON) * 100);
-    let resultado = document.getElementById("resultadoDespesas");
-
-    if (campoDespesa.value === "" || !Number.isFinite(valor) || valorCentavos <= 0) {
-        resultado.textContent = "Informe uma despesa maior que zero.";
-        return;
-    }
-
-    despesas.push(valorCentavos);
-    campoDespesa.value = "";
-    resultado.textContent = "";
-    atualizarListaDespesas();
-}
-
-function atualizarListaDespesas() {
-    let totalCentavos = despesas.reduce((total, valor) => total + valor, 0);
-
-    document.getElementById("listaDespesas").innerHTML =
-        "<h3>Despesas cadastradas</h3>" +
-        despesas.map((valor, indice) =>
-            "<p>Despesa " + (indice + 1) + ": R$ " +
-            (valor / 100).toFixed(2) + "</p>"
-        ).join("") +
-        "<p><strong>Total: R$ " +
-        (totalCentavos / 100).toFixed(2) + "</strong></p>";
-}
-
-function dividirDespesas() {
-    let quantidade = Number(
-        document.getElementById("quantidadePessoas").value
+    mostrarResultado(
+        "resultadoDesconto",
+        `Você economiza ${formatarMoeda(economia)}. Preço final: ${formatarMoeda(preco - economia)}.`
     );
-    let campoQuantidade = document.getElementById("quantidadePessoas");
-    let resultado = document.getElementById("resultadoDespesas");
+});
 
-    if (
-        campoQuantidade.value === "" ||
-        !Number.isInteger(quantidade) ||
-        quantidade <= 0
-    ) {
-        resultado.textContent =
-            "Informe uma quantidade válida de pessoas (número inteiro maior que zero).";
+obterCampo("formParcelas").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+
+    const campoValorTotal = obterCampo("valorTotal");
+    const campoQuantidade = obterCampo("quantidadeParcelas");
+    const valorTotal = campoValorTotal.valueAsNumber;
+    const quantidade = campoQuantidade.valueAsNumber;
+
+    if (!campoValorTotal.validity.valid || !Number.isFinite(valorTotal) || valorTotal <= 0 ||
+        !campoQuantidade.validity.valid || !Number.isSafeInteger(quantidade) || quantidade < 1) {
+        mostrarResultado(
+            "resultadoParcelas",
+            "Informe um valor maior que zero e uma quantidade inteira de parcelas.",
+            true
+        );
+        return;
+    }
+
+    const totalCentavos = Math.round((valorTotal + Number.EPSILON) * 100);
+    if (!Number.isSafeInteger(totalCentavos)) {
+        mostrarResultado("resultadoParcelas", "O valor informado é muito alto para calcular.", true);
+        return;
+    }
+
+    const parcelaCentavos = Math.floor(totalCentavos / quantidade);
+    const ultimaParcelaCentavos = totalCentavos - parcelaCentavos * (quantidade - 1);
+    const mensagem = quantidade === 1
+        ? `1 parcela de ${formatarCentavos(totalCentavos)}.`
+        : `${quantidade - 1} parcelas de ${formatarCentavos(parcelaCentavos)} e a última de ${formatarCentavos(ultimaParcelaCentavos)}.`;
+
+    mostrarResultado("resultadoParcelas", mensagem);
+});
+
+obterCampo("formInvestimento").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+
+    const campoInicial = obterCampo("investimentoInicial");
+    const campoAporte = obterCampo("aporteMensal");
+    const campoTaxa = obterCampo("taxaMensal");
+    const campoMeses = obterCampo("periodo");
+    const inicial = campoInicial.valueAsNumber;
+    const aporte = campoAporte.valueAsNumber;
+    const taxa = campoTaxa.valueAsNumber;
+    const meses = campoMeses.valueAsNumber;
+
+    if (!campoInicial.validity.valid || !Number.isFinite(inicial) || inicial < 0 ||
+        !campoAporte.validity.valid || !Number.isFinite(aporte) || aporte < 0 ||
+        !campoTaxa.validity.valid || !Number.isFinite(taxa) || taxa < 0 ||
+        !campoMeses.validity.valid || !Number.isSafeInteger(meses) || meses < 1 || meses > 1200) {
+        mostrarResultado(
+            "resultadoInvestimento",
+            "Preencha os valores corretamente. Valores e taxa não podem ser negativos; o período deve ser de 1 a 1200 meses.",
+            true
+        );
+        return;
+    }
+
+    let saldo = inicial;
+    const taxaDecimal = taxa / 100;
+
+    for (let mes = 0; mes < meses; mes += 1) {
+        saldo = saldo * (1 + taxaDecimal) + aporte;
+        if (!Number.isFinite(saldo)) {
+            mostrarResultado(
+                "resultadoInvestimento",
+                "O resultado é muito alto para ser calculado. Reduza a taxa ou os valores informados.",
+                true
+            );
+            return;
+        }
+    }
+
+    const totalInvestido = inicial + aporte * meses;
+    mostrarResultado(
+        "resultadoInvestimento",
+        `Saldo final estimado: ${formatarMoeda(saldo)}. Total investido: ${formatarMoeda(totalInvestido)}. Rendimento: ${formatarMoeda(saldo - totalInvestido)}.`
+    );
+});
+
+const despesas = [];
+let proximoIdDespesa = 1;
+
+function atualizarDivisao() {
+    const totalCentavos = despesas.reduce((total, despesa) => total + despesa.valorCentavos, 0);
+    obterCampo("totalDespesas").textContent = formatarCentavos(totalCentavos);
+
+    const campoQuantidade = obterCampo("quantidadePessoas");
+    const quantidade = campoQuantidade.valueAsNumber;
+    const listaParticipantes = obterCampo("valoresParticipantes");
+    listaParticipantes.replaceChildren();
+
+    if (!campoQuantidade.validity.valid ||
+        !Number.isSafeInteger(quantidade) || quantidade < 1 || quantidade > 1000) {
+        mostrarResultado(
+            "mensagemDespesas",
+            "Informe de 1 a 1000 participantes para calcular a divisão.",
+            true
+        );
         return;
     }
 
     if (despesas.length === 0) {
-        resultado.textContent =
-            "Cadastre pelo menos uma despesa antes de realizar a divisão.";
+        mostrarResultado("mensagemDespesas", "Adicione uma despesa para calcular a divisão.");
         return;
     }
 
-    let totalCentavos = despesas.reduce((total, valor) => total + valor, 0);
-    let valorPorPessoaCentavos = Math.round(totalCentavos / quantidade);
-    let valorUltimaPessoaCentavos =
-        totalCentavos - valorPorPessoaCentavos * (quantidade - 1);
+    mostrarResultado("mensagemDespesas", "");
+    const valorBase = Math.floor(totalCentavos / quantidade);
+    const centavosRestantes = totalCentavos % quantidade;
 
-    resultado.innerHTML =
-        "<h3>Resultado da divisão</h3>" +
-        "<p>Total das despesas: R$ " +
-        (totalCentavos / 100).toFixed(2) + "</p>" +
-        "<p>Quantidade de pessoas: " +
-        quantidade + "</p>" +
-        (quantidade === 1
-            ? "<p><strong>Valor por pessoa: R$ " +
-              (totalCentavos / 100).toFixed(2) + "</strong></p>"
-            : "<p>Valor para cada uma das primeiras " +
-              (quantidade - 1) + " pessoas: R$ " +
-              (valorPorPessoaCentavos / 100).toFixed(2) + "</p>" +
-              "<p><strong>Valor para a última pessoa: R$ " +
-              (valorUltimaPessoaCentavos / 100).toFixed(2) + "</strong></p>");
+    for (let indice = 0; indice < quantidade; indice += 1) {
+        const item = document.createElement("li");
+        const valorParticipante = valorBase + (indice < centavosRestantes ? 1 : 0);
+        item.textContent = `Participante ${indice + 1}: ${formatarCentavos(valorParticipante)}`;
+        listaParticipantes.append(item);
+    }
 }
 
+function renderizarDespesas() {
+    const lista = obterCampo("listaDespesas");
+    lista.replaceChildren();
 
+    despesas.forEach((despesa) => {
+        const item = document.createElement("li");
+        const descricao = document.createElement("span");
+        const botaoRemover = document.createElement("button");
+
+        descricao.textContent = `${despesa.descricao} — ${formatarCentavos(despesa.valorCentavos)}`;
+        botaoRemover.type = "button";
+        botaoRemover.className = "botao-remover";
+        botaoRemover.dataset.despesaId = String(despesa.id);
+        botaoRemover.setAttribute("aria-label", `Remover ${despesa.descricao}`);
+        botaoRemover.textContent = "Remover";
+
+        item.append(descricao, botaoRemover);
+        lista.append(item);
+    });
+
+    atualizarDivisao();
+}
+
+obterCampo("formDespesa").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+
+    const campoDescricao = obterCampo("descricaoDespesa");
+    const campoValor = obterCampo("valorDespesa");
+    const descricao = campoDescricao.value.trim();
+    const valor = campoValor.valueAsNumber;
+
+    if (!campoDescricao.validity.valid || !descricao ||
+        !campoValor.validity.valid || !Number.isFinite(valor) || valor <= 0) {
+        mostrarResultado(
+            "mensagemDespesas",
+            "Informe uma descrição e um valor de despesa maior que zero.",
+            true
+        );
+        return;
+    }
+
+    const valorCentavos = converterParaCentavos(valor);
+    const totalAtual = despesas.reduce((total, despesa) => total + despesa.valorCentavos, 0);
+    if (valorCentavos === null || valorCentavos <= 0 ||
+        !Number.isSafeInteger(totalAtual + valorCentavos)) {
+        mostrarResultado(
+            "mensagemDespesas",
+            "O valor desta despesa ultrapassa o limite que pode ser calculado.",
+            true
+        );
+        return;
+    }
+
+    despesas.push({
+        id: proximoIdDespesa,
+        descricao,
+        valorCentavos
+    });
+    proximoIdDespesa += 1;
+    obterCampo("descricaoDespesa").value = "";
+    obterCampo("valorDespesa").value = "";
+    renderizarDespesas();
+    obterCampo("descricaoDespesa").focus();
+});
+
+obterCampo("listaDespesas").addEventListener("click", (evento) => {
+    const botao = evento.target.closest("button[data-despesa-id]");
+    if (!botao) {
+        return;
+    }
+
+    const id = Number(botao.dataset.despesaId);
+    const indice = despesas.findIndex((despesa) => despesa.id === id);
+    if (indice !== -1) {
+        despesas.splice(indice, 1);
+        renderizarDespesas();
+    }
+});
+
+obterCampo("quantidadePessoas").addEventListener("input", atualizarDivisao);
+atualizarDivisao();
